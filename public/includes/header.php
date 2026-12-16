@@ -41,7 +41,8 @@ $nbPanier = array_sum($_SESSION['panier'] ?? []);
 </header>
 <?php if ($msg = flash()): ?>
   <div class="toast" role="status">
-    <?= e($msg) ?> <a href="/panier.php">Voir mon panier →</a>
+    <?= e($msg) ?>
+    <?php if (str_contains($msg, 'panier')): ?><a href="/panier.php">Voir mon panier →</a><?php endif; ?>
   </div>
 <?php endif; ?>
 <main>

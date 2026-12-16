@@ -26,12 +26,14 @@ require __DIR__ . '/includes/header.php';
   <canvas class="hero__terrain" data-terrain data-seed="41" data-pitch="-6" aria-hidden="true"></canvas>
   <div class="wrap produit">
     <div class="produit__galerie">
-      <div class="produit__image"></div>
+      <div class="produit__image" id="produit-image">
+        <span id="produit-vue">Face</span>
+      </div>
       <div class="produit__vues">
-        <button type="button" class="pastille is-active">Face</button>
-        <button type="button" class="pastille">Dos</button>
-        <button type="button" class="pastille">Détail</button>
-        <button type="button" class="pastille">Porté</button>
+        <button type="button" class="pastille is-active" aria-pressed="true" data-src="">Face</button>
+        <button type="button" class="pastille" aria-pressed="false" data-src="">Dos</button>
+        <button type="button" class="pastille" aria-pressed="false" data-src="">Détail</button>
+        <button type="button" class="pastille" aria-pressed="false" data-src="">Porté</button>
       </div>
     </div>
 
@@ -49,7 +51,7 @@ require __DIR__ . '/includes/header.php';
         <input type="hidden" name="action" value="ajouter">
         <input type="hidden" name="id_produit" value="<?= (int) $produit['id'] ?>">
         <input type="hidden" name="retour" value="<?= e($_SERVER['REQUEST_URI']) ?>">
-
+        <div class="choix-ligne">
         <fieldset class="choix">
           <legend>Couleur</legend>
           <?php foreach ($couleurs as $i => $c): ?>
@@ -60,7 +62,8 @@ require __DIR__ . '/includes/header.php';
             </label>
           <?php endforeach; ?>
         </fieldset>
-
+        </div>
+        <div class="choix-ligne">
         <fieldset class="choix">
           <legend>Taille</legend>
           <?php foreach ($tailles as $t): ?>
@@ -70,10 +73,13 @@ require __DIR__ . '/includes/header.php';
             </label>
           <?php endforeach; ?>
         </fieldset>
-
+        </div>
         <div class="produit__achat">
-          <label for="qte" class="sr-only">Quantité</label>
-          <input type="number" id="qte" name="quantite" value="1" min="1" max="9" class="champ-qte">
+          <div class="quantite">
+            <button type="button" id="qte-moins" aria-label="Diminuer la quantité">−</button>
+            <input type="number" id="qte" name="quantite" value="1" min="1" max="9" class="quantite__valeur" aria-label="Quantité" readonly>
+            <button type="button" id="qte-plus" aria-label="Augmenter la quantité">+</button>
+          </div>
           <button type="submit" class="btn">Ajouter au panier</button>
         </div>
       </form>
@@ -114,5 +120,5 @@ require __DIR__ . '/includes/header.php';
   </div>
 </section>
 <?php endif; ?>
-
+<script src="/assets/js/produit.js"></script>
 <?php require __DIR__ . '/includes/footer.php'; ?>

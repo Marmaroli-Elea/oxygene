@@ -7,7 +7,9 @@
             <h2>Une bouffée d'air frais dans votre boîte mail !</h2>
             <p>Sorties organisées, conseils terrain et nouveautés produits : ne manquez rien de l'actualité outdoor.</p>
         </div>
-        <form class="footer__newsletter-form" action="" method="post">
+        <form class="footer__newsletter-form" action="/newsletter-action.php" method="post">
+    <?= csrf_field() ?>
+    <input type="hidden" name="retour" value="<?= e($_SERVER['REQUEST_URI']) ?>">
             <label for="nl-email" class="sr-only">Votre adresse e-mail</label>
             <input type="email" id="nl-email" name="email" placeholder="Votre adresse e-mail" required>
             <button type="submit" class="btn btn--dark">S'inscrire</button>

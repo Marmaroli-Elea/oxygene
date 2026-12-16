@@ -144,7 +144,21 @@ require __DIR__ . '/includes/hero.php';
 <!-- ===== Club fidélité ===== -->
 <section class="club">
   <div class="wrap club__inner">
-    <div class="club__carte" aria-hidden="true"></div>
+
+    <div class="club__scene" aria-hidden="true">
+      <div class="club__carte">
+        <div class="club__face club__face--recto">
+          <svg class="club__topo" viewBox="0 0 400 252"><g fill="none" stroke="#AA8A66" stroke-opacity=".35"><path d="M240 252c20-80 90-120 160-110"/><path d="M200 252c20-100 110-160 200-150"/><path d="M160 252c30-130 140-200 240-190"/><path d="M120 252c30-160 170-240 280-230"/></g></svg>
+          <span class="club__logo">oxygène club</span>
+          <span class="club__bas"><span>MEMBRE EXPLORATEUR</span><strong>2026</strong></span>
+        </div>
+        <div class="club__face club__face--verso">
+          <strong>Vos avantages</strong>
+          <span>Points fidélité · Sorties en avant-première · Reprise de vos anciennes pièces</span>
+        </div>
+      </div>
+    </div>
+
     <div class="club__texte">
       <h2>La fidélité, ça se vit dehors</h2>
       <p>Un programme gratuit qui récompense chaque aventure, que vous soyez avec nous depuis le premier jour ou depuis hier.</p>
@@ -155,6 +169,7 @@ require __DIR__ . '/includes/hero.php';
       </ol>
       <a href="/compte.php" class="btn" style="align-self: flex-start">Rejoindre le Club</a>
     </div>
+
   </div>
 </section>
 

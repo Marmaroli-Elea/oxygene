@@ -67,6 +67,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 if ($etape !== 'infos' && empty($cmd['infos'])) redirect('/commande.php');
 if ($etape === 'verification' && empty($cmd['paiement'])) redirect('/commande.php?etape=paiement');
 
+// Client connecté : on préremplit le formulaire avec ses informations
+if (empty($cmd['infos']) && ($c = client_connecte())) {
+    $cmd['infos'] = [
+        'prenom' => $c['prenom'], 'nom' => $c['nom'], 'email' => $c['email'],
+        'telephone' => $c['telephone'] ?? '', 'rue' => $c['rue_livraison'] ?? '',
+        'code_postal' => $c['code_postal_livraison'] ?? '', 'ville' => $c['ville_livraison'] ?? '',
+        'mode' => 'domicile',
+    ];
+}
+
 $infos = $cmd['infos'] ?? ['prenom' => '', 'nom' => '', 'email' => '', 'telephone' => '', 'rue' => '', 'code_postal' => '', 'ville' => '', 'mode' => 'domicile'];
 $sousTotal = panier_total($lignes);
 $frais = frais_livraison($sousTotal, $infos['mode']);
@@ -81,16 +91,8 @@ $heroSeed = 7;
 require __DIR__ . '/includes/hero.php';
 $etapeIndex = ['infos' => 1, 'paiement' => 2, 'verification' => 3][$etape];
 require __DIR__ . '/includes/etapes.php';
-
-// petite fonction locale pour afficher un champ avec son erreur
-function champ(string $nom, string $label, string $valeur, array $erreurs, string $type = 'text', string $autocomplete = 'off', string $classe = ''): void { ?>
-  <label class="champ <?= $classe ?> <?= isset($erreurs[$nom]) ? 'champ--erreur' : '' ?>">
-    <?= e($label) ?>
-    <input type="<?= $type ?>" name="<?= $nom ?>" value="<?= e($valeur) ?>" autocomplete="<?= $autocomplete ?>" <?= isset($erreurs[$nom]) ? 'aria-invalid="true"' : '' ?>>
-    <?php if (isset($erreurs[$nom])): ?><span class="erreur" role="alert"><?= e($erreurs[$nom]) ?></span><?php endif; ?>
-  </label>
-<?php }
 ?>
+
 
 <section class="wrap section panier">
   <div class="carte-blanche">

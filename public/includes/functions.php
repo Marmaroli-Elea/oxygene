@@ -193,3 +193,34 @@ function creer_commande(array $lignes, array $infos, array $paiement): string {
         throw $e;
     }
 }
+
+
+/* ---------- Compte client ---------- */
+function client_connecte(): ?array {
+    if (empty($_SESSION['client_id'])) return null;
+    static $client = null;
+    if ($client === null) {
+        $s = db()->prepare('SELECT * FROM clients WHERE id = ?');
+        $s->execute([$_SESSION['client_id']]);
+        $client = $s->fetch() ?: null;
+    }
+    return $client;
+}
+
+function statut_libelle(string $statut): array {
+    return [
+        'en_preparation' => ['En préparation', 'statut--brume'],
+        'expediee'       => ['Expédiée', 'statut--sable'],
+        'livree'         => ['Livrée', 'statut--vert'],
+    ][$statut] ?? ['En préparation', 'statut--brume'];
+}
+
+
+/* ---------- Affichage d'un champ de formulaire avec son erreur ---------- */
+function champ(string $nom, string $label, string $valeur, array $erreurs, string $type = 'text', string $autocomplete = 'off', string $classe = ''): void { ?>
+  <label class="champ <?= $classe ?> <?= isset($erreurs[$nom]) ? 'champ--erreur' : '' ?>">
+    <?= e($label) ?>
+    <input type="<?= $type ?>" name="<?= $nom ?>" value="<?= e($valeur) ?>" autocomplete="<?= $autocomplete ?>" <?= isset($erreurs[$nom]) ? 'aria-invalid="true"' : '' ?>>
+    <?php if (isset($erreurs[$nom])): ?><span class="erreur" role="alert"><?= e($erreurs[$nom]) ?></span><?php endif; ?>
+  </label>
+<?php }
