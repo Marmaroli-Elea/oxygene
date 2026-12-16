@@ -73,6 +73,7 @@
     </div>
 </footer>
 
-</body>
 <script src="/assets/js/terrain.js"></script>
+<script src="/assets/js/menu.js"></script>
+</body>
 </html>
