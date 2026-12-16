@@ -1,0 +1,7 @@
+.env
+vendor/
+node_modules/
+db/data/
+*.sql.gz
+.DS_Store
+Thumbs.db
