@@ -39,4 +39,9 @@ $nbPanier = array_sum($_SESSION['panier'] ?? []);
     </div>
   </div>
 </header>
+<?php if ($msg = flash()): ?>
+  <div class="toast" role="status">
+    <?= e($msg) ?> <a href="/panier.php">Voir mon panier →</a>
+  </div>
+<?php endif; ?>
 <main>

@@ -1,4 +1,4 @@
-<section class="hero">
+<section class="hero<?= empty($heroTexte) ? ' hero--petit' : '' ?>">
     <canvas class="hero__terrain" data-terrain data-seed="<?= (int) ($heroSeed ?? 0) ?>" data-pitch="-4" aria-hidden="true"></canvas>
     <div class="wrap hero__content">
         <h1>

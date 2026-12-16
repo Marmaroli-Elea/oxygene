@@ -12,8 +12,10 @@
     <div class="card-produit__bottom">
       <span class="card-produit__prix"><?= prix($p['prix_ttc']) ?></span>
       <form action="/panier-action.php" method="post">
+        <?= csrf_field() ?>
         <input type="hidden" name="action" value="ajouter">
         <input type="hidden" name="id_variante" value="<?= (int) $p['id_variante'] ?>">
+        <input type="hidden" name="retour" value="<?= e($_SERVER['REQUEST_URI']) ?>">
         <button type="submit" class="btn btn--small">Ajouter</button>
       </form>
     </div>

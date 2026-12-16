@@ -36,3 +36,160 @@ function get_produits(array $filtres = [], ?int $limite = null): array {
     $stmt->execute($params);
     return $stmt->fetchAll();
 }
+
+/* ---------- Sécurité des formulaires (CSRF) ---------- */
+function csrf_token(): string {
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+function csrf_field(): string {
+    return '<input type="hidden" name="csrf" value="' . csrf_token() . '">';
+}
+function csrf_check(): void {
+    if (!hash_equals($_SESSION['csrf'] ?? '', $_POST['csrf'] ?? '')) {
+        http_response_code(400);
+        exit('Requête invalide.');
+    }
+}
+
+/* ---------- Outils ---------- */
+function redirect(string $url): never {
+    header('Location: ' . $url);
+    exit;
+}
+// flash('texte') enregistre un message ; flash() le lit une fois puis l'efface
+function flash(?string $msg = null): ?string {
+    if ($msg !== null) { $_SESSION['flash'] = $msg; return null; }
+    $m = $_SESSION['flash'] ?? null;
+    unset($_SESSION['flash']);
+    return $m;
+}
+function couleur_hex(string $nom): string {
+    $c = ['Kaki' => '#6B7330', 'Terre' => '#8A5A44', 'Sable' => '#AA8A66', 'Bleu brume' => '#C9DBF2',
+          'Anthracite' => '#3A3A3A', 'Brun' => '#40271E', 'Noir' => '#1E1E1E'];
+    return $c[$nom] ?? '#AA8A66';
+}
+
+/* ---------- Catalogue ---------- */
+function get_categorie(string $slug): ?array {
+    $s = db()->prepare('SELECT * FROM categories WHERE slug = ?');
+    $s->execute([$slug]);
+    return $s->fetch() ?: null;
+}
+function get_sous_categories(int $idCategorie): array {
+    $s = db()->prepare('SELECT nom, slug FROM sous_categories WHERE id_categorie = ? ORDER BY id');
+    $s->execute([$idCategorie]);
+    return $s->fetchAll();
+}
+function get_produit(string $slug): ?array {
+    $s = db()->prepare("
+        SELECT p.*, sc.nom AS sous_categorie, c.nom AS categorie, c.slug AS categorie_slug
+        FROM produits p
+        JOIN sous_categories sc ON sc.id = p.id_sous_categorie
+        JOIN categories c ON c.id = sc.id_categorie
+        WHERE p.slug = ? AND p.statut = 'en_ligne'
+    ");
+    $s->execute([$slug]);
+    return $s->fetch() ?: null;
+}
+function get_variantes(int $idProduit): array {
+    $s = db()->prepare("
+        SELECT id, couleur, taille, quantite_stock,
+               ROUND(prix_ht * (1 + taux_tva / 100), 2) AS prix_ttc
+        FROM variantes WHERE id_produit = ? ORDER BY id
+    ");
+    $s->execute([$idProduit]);
+    return $s->fetchAll();
+}
+
+/* ---------- Panier (en session : [id_variante => quantité]) ---------- */
+function panier_lignes(): array {
+    $panier = $_SESSION['panier'] ?? [];
+    if (!$panier) return [];
+    $ids = array_keys($panier);
+    $marques = implode(',', array_fill(0, count($ids), '?'));
+    $s = db()->prepare("
+        SELECT v.id, v.couleur, v.taille, v.prix_ht, v.taux_tva,
+               ROUND(v.prix_ht * (1 + v.taux_tva / 100), 2) AS prix_ttc,
+               p.id AS id_produit, p.nom, p.slug, sc.nom AS sous_categorie
+        FROM variantes v
+        JOIN produits p ON p.id = v.id_produit
+        JOIN sous_categories sc ON sc.id = p.id_sous_categorie
+        WHERE v.id IN ($marques)
+    ");
+    $s->execute($ids);
+    $lignes = [];
+    foreach ($s->fetchAll() as $l) {
+        $l['quantite'] = $panier[$l['id']];
+        $l['total'] = $l['prix_ttc'] * $l['quantite'];
+        $lignes[] = $l;
+    }
+    return $lignes;
+}
+function panier_total(array $lignes): float {
+    return array_sum(array_column($lignes, 'total'));
+}
+
+/* ---------- Commande ---------- */
+function modes_livraison(): array {
+    return [
+        'domicile' => ['label' => 'Livraison à domicile', 'delai' => '3 à 5 jours ouvrés', 'prix' => 6.90],
+        'relais'   => ['label' => 'Point relais',          'delai' => '3 à 5 jours ouvrés', 'prix' => 3.90],
+        'boutique' => ['label' => 'Retrait en boutique',   'delai' => 'Sous 48 h',          'prix' => 0],
+    ];
+}
+function frais_livraison(float $sousTotal, string $mode): float {
+    if ($sousTotal >= 200) return 0;            // livraison offerte dès 200 €
+    return modes_livraison()[$mode]['prix'] ?? 0;
+}
+
+function creer_commande(array $lignes, array $infos, array $paiement): string {
+    $pdo = db();
+    $modes = modes_livraison();
+    $sousTotal = panier_total($lignes);
+    $frais = frais_livraison($sousTotal, $infos['mode']);
+    $totalTtc = $sousTotal + $frais;
+    $totalHt = $frais / 1.2;
+    foreach ($lignes as $l) { $totalHt += $l['prix_ht'] * $l['quantite']; }
+    $totalHt = round($totalHt, 2);
+
+    $pdo->beginTransaction();
+    try {
+        $s = $pdo->prepare("INSERT INTO commandes
+            (reference, id_client, statut, total_ht, total_tva, total_ttc, frais_livraison, mode_livraison,
+             prenom_livraison, nom_livraison, email, telephone, rue_livraison, code_postal_livraison, ville_livraison)
+            VALUES (?, ?, 'payee', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)");
+        $s->execute(['TMP-' . bin2hex(random_bytes(6)), $_SESSION['client_id'] ?? null,
+            $totalHt, $totalTtc - $totalHt, $totalTtc, $frais, $modes[$infos['mode']]['label'],
+            $infos['prenom'], $infos['nom'], $infos['email'], $infos['telephone'] ?: null,
+            $infos['rue'], $infos['code_postal'], $infos['ville']]);
+        $id = (int) $pdo->lastInsertId();
+        $reference = sprintf('OXY-%s-%05d', date('Y'), $id);
+        $pdo->prepare('UPDATE commandes SET reference = ? WHERE id = ?')->execute([$reference, $id]);
+
+        $ligne = $pdo->prepare('INSERT INTO lignes_commande (id_commande, id_variante, nom_produit, quantite, prix_unitaire_ht, taux_tva) VALUES (?, ?, ?, ?, ?, ?)');
+        $stock = $pdo->prepare('UPDATE variantes SET quantite_stock = quantite_stock - ? WHERE id = ? AND quantite_stock >= ?');
+        foreach ($lignes as $l) {
+            $nom = $l['nom'] . ' — ' . $l['couleur'] . ($l['taille'] !== 'Unique' ? ' / ' . $l['taille'] : '');
+            $ligne->execute([$id, $l['id'], $nom, $l['quantite'], $l['prix_ht'], $l['taux_tva']]);
+            $stock->execute([$l['quantite'], $l['id'], $l['quantite']]);
+            if ($stock->rowCount() === 0) {
+                throw new RuntimeException('Stock insuffisant pour ' . $l['nom'] . '.');
+            }
+        }
+
+        $pdo->prepare("INSERT INTO paiements (id_commande, prestataire, montant, statut, derniers_chiffres, reference_prestataire)
+                       VALUES (?, 'simulation', ?, 'accepte', ?, ?)")
+            ->execute([$id, $totalTtc, $paiement['derniers_chiffres'], 'SIM-' . bin2hex(random_bytes(6))]);
+        $pdo->prepare('INSERT INTO expeditions (id_commande, transporteur) VALUES (?, ?)')
+            ->execute([$id, $modes[$infos['mode']]['label']]);
+
+        $pdo->commit();
+        return $reference;
+    } catch (Throwable $e) {
+        $pdo->rollBack();
+        throw $e;
+    }
+}
