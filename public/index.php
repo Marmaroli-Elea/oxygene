@@ -1,34 +1,27 @@
 <?php
 require __DIR__ . '/includes/init.php';
+$produits = get_produits([], 3);
 
-$sql = "
-    SELECT p.nom, p.slug, p.est_nouveau, sc.nom AS sous_categorie,
-           MIN(ROUND(v.prix_ht * (1 + v.taux_tva / 100), 2)) AS prix_ttc
-    FROM produits p
-    JOIN sous_categories sc ON sc.id = p.id_sous_categorie
-    JOIN variantes v ON v.id_produit = p.id
-    WHERE p.statut = 'en_ligne'
-    GROUP BY p.id
-    ORDER BY p.est_nouveau DESC, p.date_creation DESC
-    LIMIT 4
-";
-$produits = db()->query($sql)->fetchAll();
-
-$titre = 'Oxygène — Explorez autrement';
+$titre = 'Oxygène — Respirer la liberté';
 require __DIR__ . '/includes/header.php';
+
+$heroTitre = 'Respirer';
+$heroAccent = 'la liberté';
+$heroTexte = 'Depuis 10 ans, Oxygène accompagne celles et ceux qui choisissent l\'aventure, la nature et la liberté.';
+$heroBoutons = true;
+require __DIR__ . '/includes/hero.php';
 ?>
 
-<h1>Nos produits</h1>
-<ul>
-  <?php foreach ($produits as $p): ?>
-    <li>
-      <small><?= e($p['sous_categorie']) ?></small><br>
-      <strong><?= e($p['nom']) ?></strong>
-      <?php if ($p['est_nouveau']): ?> — Nouveau<?php endif; ?>
-      <br>
-      à partir de <?= prix($p['prix_ttc']) ?>
-    </li>
-  <?php endforeach; ?>
-</ul>
+<section class="wrap section">
+  <div class="section__head">
+    <h2>Les incontournables de la saison</h2>
+    <a href="/categorie.php?slug=vetements" class="btn btn--outline">Voir tous les produits</a>
+  </div>
+  <div class="grille-produits">
+    <?php foreach ($produits as $p) { require __DIR__ . '/includes/product-card.php'; } ?>
+  </div>
+</section>
+
+<!-- À toi : bandeau, "10 ans d'expertise", Club, CTA final -->
 
 <?php require __DIR__ . '/includes/footer.php'; ?>
