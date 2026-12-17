@@ -719,6 +719,16 @@ select:focus {
   font-size: 14px;
 }
 
+.produit__image { position: relative; overflow: hidden; }
+#produit-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: opacity .3s;
+}
+.card-produit__image img { width: 100%; height: 100%; object-fit: cover; }
 
 /*------------------------------
         Hero : variantes
@@ -827,6 +837,11 @@ select:focus {
   gap: 16px;
 }
 
+.produit { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+.produit__infos { min-width: 0; }
+.produit__achat { display: flex; flex-wrap: wrap; align-items: center; gap: 16px; }
+.produit__achat .btn { flex: 1 1 200px; }
+
 .pastille {
   min-height: 44px;
   padding: 0 22px;
@@ -836,8 +851,10 @@ select:focus {
   font-family: var(--font-titre);
   font-weight: 700;
   cursor: pointer;
+  color:var(--beige);
+  border-color: var(--beige);
 }
-.pastille.is-active { background: var(--brun); color: var(--beige); }
+.pastille.is-active { background: var(--brun); color: var(--beige); border-color: var(--brun); }
 
 .produit__infos {
   display: flex;
@@ -1334,6 +1351,20 @@ html { scroll-behavior: smooth; }
   background: var(--brume);
   object-fit: cover;
 }
+
+.telephone { overflow: hidden; }
+.telephone img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  border-radius: 27px;
+}
+/* L'encoche reste au-dessus de la photo */
+.telephone::before { z-index: 2; }
+  
 .accent { color: var(--vert); }
 @keyframes tourne { to { transform: rotate(360deg); } }
 
@@ -2092,3 +2123,17 @@ html { scroll-behavior: smooth; }
     text-transform: uppercase;
   }
 }
+
+  /* Carte avec photo : fond beige comme les photos produits, image à droite */
+  .mega__une--photo { background: var(--beige); }
+  .mega__une img {
+    position: absolute;
+    top: 0;
+    right: 0;
+    width: 62%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .5s cubic-bezier(.2, .7, .2, 1);
+  }
+  .mega__une--photo:hover img { transform: scale(1.06); }
+  .mega__une--photo span { max-width: 42%; }

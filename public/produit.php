@@ -14,6 +14,17 @@ if (!$produit) {
 $variantes  = get_variantes((int) $produit['id']);
 $couleurs   = array_values(array_unique(array_column($variantes, 'couleur')));
 $tailles    = array_values(array_unique(array_column($variantes, 'taille')));
+// Photos rangées par couleur : ['Noir' => [[src, alt, vue], ...], 'Kaki' => [...]]
+$nomsVues = [1 => 'Face', 2 => 'Dos', 3 => 'Détail', 4 => 'Porté'];
+$galerie = [];
+foreach (get_images((int) $produit['id']) as $img) {
+    $galerie[$img['couleur']][] = [
+        'src' => $img['emplacement'],
+        'alt' => $img['texte_alt'],
+        'vue' => $nomsVues[$img['ordre']] ?? 'Vue',
+    ];
+}
+$imagesDepart = $galerie[$couleurs[0]] ?? [];
 $prixMin    = min(array_column($variantes, 'prix_ttc'));
 $similaires = get_produits(['categorie' => $produit['categorie_slug'], 'exclure' => $produit['id']], 3);
 
@@ -25,17 +36,19 @@ require __DIR__ . '/includes/header.php';
 <section class="hero hero--produit">
   <canvas class="hero__terrain" data-terrain data-seed="41" data-pitch="-6" aria-hidden="true"></canvas>
   <div class="wrap produit">
-    <div class="produit__galerie">
+        <div class="produit__galerie" data-galerie="<?= e(json_encode($galerie, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
       <div class="produit__image" id="produit-image">
-        <span id="produit-vue">Face</span>
+        <img id="produit-photo" src="<?= e($imagesDepart[0]['src'] ?? '') ?>" alt="<?= e($imagesDepart[0]['alt'] ?? '') ?>" <?= $imagesDepart ? '' : 'hidden' ?>>
+        <span id="produit-vue" <?= $imagesDepart ? 'hidden' : '' ?>>Photo à venir</span>
       </div>
-      <div class="produit__vues">
-        <button type="button" class="pastille is-active" aria-pressed="true" data-src="">Face</button>
-        <button type="button" class="pastille" aria-pressed="false" data-src="">Dos</button>
-        <button type="button" class="pastille" aria-pressed="false" data-src="">Détail</button>
-        <button type="button" class="pastille" aria-pressed="false" data-src="">Porté</button>
+      <div class="produit__vues" id="produit-vues">
+        <?php foreach ($imagesDepart as $i => $img): ?>
+          <button type="button" class="pastille <?= $i === 0 ? 'is-active' : '' ?>" aria-pressed="<?= $i === 0 ? 'true' : 'false' ?>"
+                  data-src="<?= e($img['src']) ?>" data-alt="<?= e($img['alt']) ?>"><?= e($img['vue']) ?></button>
+        <?php endforeach; ?>
       </div>
     </div>
+    
 
     <div class="produit__infos">
       <nav class="fil-ariane" aria-label="Fil d'Ariane">

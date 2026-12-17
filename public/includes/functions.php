@@ -224,3 +224,27 @@ function champ(string $nom, string $label, string $valeur, array $erreurs, strin
     <?php if (isset($erreurs[$nom])): ?><span class="erreur" role="alert"><?= e($erreurs[$nom]) ?></span><?php endif; ?>
   </label>
 <?php }
+
+
+// Images d'un produit (pour une couleur, ou toutes), en ne gardant que les fichiers présents
+function get_images(int $idProduit, ?string $couleur = null): array
+{
+    $sql = 'SELECT DISTINCT i.emplacement, i.texte_alt, i.ordre, v.couleur
+            FROM images_produits i
+            JOIN variantes v ON v.id = i.id_variante
+            WHERE v.id_produit = ?' . ($couleur !== null ? ' AND v.couleur = ?' : '') . '
+            ORDER BY i.ordre, v.id';
+    $req = db()->prepare($sql);
+    $req->execute($couleur !== null ? [$idProduit, $couleur] : [$idProduit]);
+
+    return array_values(array_filter(
+        $req->fetchAll(),
+        fn($img) => is_file($_SERVER['DOCUMENT_ROOT'] . $img['emplacement'])
+    ));
+}
+
+// Photo principale pour les cartes : la vue de face de la première couleur disponible
+function image_principale(int $idProduit): ?array
+{
+    return get_images($idProduit)[0] ?? null;
+}

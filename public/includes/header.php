@@ -9,25 +9,26 @@ $menu = [
     'vetements' => [
         'nom' => 'Vêtements', 'href' => '/categorie.php?slug=vetements', 'kicker' => 'Collection',
         'texte' => 'Des couches techniques pensées pour durer, du sentier à la ville.',
-        'une' => 'Veste imperméable Belledonne', 'teinte' => '#C9DBF2',
+        'produit' => 'veste-impermeable-crete', 'une' => '', 'teinte' => '#C9DBF2',
         'icone' => 'M8 3l-5 3v6h3v9h12v-9h3V6l-5-3-2 3h-4z', 'liens' => [],
     ],
     'chaussures' => [
         'nom' => 'Chaussures', 'href' => '/categorie.php?slug=chaussures', 'kicker' => 'Collection',
         'texte' => 'Accroche, maintien et confort pour chaque terrain.',
-        'une' => 'Chaussures Écrins Mid', 'teinte' => '#E6CFB2',
+        'produit' => 'chaussures-vallon-mid', 'une' => '', 'teinte' => '#E6CFB2',
         'icone' => 'M7 3h6v9l6 3c1.5 1 2 2 2 4v2H5V3z', 'liens' => [],
     ],
     'accessoires' => [
         'nom' => 'Accessoires', 'href' => '/categorie.php?slug=accessoires', 'kicker' => 'Collection',
         'texte' => 'Les petits indispensables qui font les grandes sorties.',
-        'une' => 'Sac à dos Chartreuse 28 L', 'teinte' => '#D7DFC0',
+        'produit' => 'sac-a-dos-escapade-28-l', 'une' => '', 'teinte' => '#D7DFC0',
         'icone' => 'M7 7a5 5 0 0110 0v14H7z M9 14h6v4H9z', 'liens' => [],
     ],
     'a-propos' => [
         'nom' => 'À propos', 'href' => '/a-propos.php', 'kicker' => 'Oxygène',
         'texte' => 'Dix ans d\'aventures, une équipe et des valeurs.',
         'une' => '10 ans d\'expertise outdoor', 'teinte' => '#F2DEC4',
+        'image' => '/assets/img/apropos/intro.webp',
         'icone' => 'M3 20l6-10 4 6 3-4 5 8z',
         'liens' => [
             ['Nos valeurs', '/a-propos.php#valeurs'],
@@ -49,6 +50,20 @@ foreach ($sousCategories as $s) {
         $menu[$s['categorie']]['liens'][] = [$s['nom'], '/categorie.php?slug=' . $s['categorie'] . '&sous=' . $s['slug']];
     }
 }
+
+// Carte « À la une » : nom, lien et photo du produit, lus en base
+foreach ($menu as $cle => $m) {
+    $menu[$cle]['photo'] = null;
+    $menu[$cle]['lien_une'] = $m['href'];
+
+    if (!empty($m['produit']) && ($produitUne = get_produit($m['produit']))) {
+        $menu[$cle]['une'] = $produitUne['nom'];
+        $menu[$cle]['lien_une'] = '/produit.php?slug=' . $m['produit'];
+        $menu[$cle]['photo'] = image_principale((int) $produitUne['id'])['emplacement'] ?? null;
+    } elseif (!empty($m['image']) && is_file($_SERVER['DOCUMENT_ROOT'] . $m['image'])) {
+        $menu[$cle]['photo'] = $m['image'];
+    }
+}
 ?>
 <!doctype html>
 <html lang="fr">
@@ -56,6 +71,7 @@ foreach ($sousCategories as $s) {
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title><?= e($titre) ?></title>
+  <link rel="icon" href="/assets/img/favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="/assets/css/style.css">
 </head>
 <body>
@@ -81,8 +97,12 @@ foreach ($sousCategories as $s) {
                     <li><a href="<?= e($lien) ?>"><?= e($label) ?><span aria-hidden="true">→</span></a></li>
                   <?php endforeach; ?>
                 </ul>
-                <a href="<?= e($m['href']) ?>" class="mega__une" style="--teinte: <?= $m['teinte'] ?>">
-                  <svg viewBox="0 0 24 24" fill="none" stroke="#AA8A66" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="<?= $m['icone'] ?>"/></svg>
+                <a href="<?= e($m['lien_une']) ?>" class="mega__une <?= $m['photo'] ? 'mega__une--photo' : '' ?>" style="--teinte: <?= $m['teinte'] ?>">
+                  <?php if ($m['photo']): ?>
+                    <img src="<?= e($m['photo']) ?>" alt="" loading="lazy">
+                  <?php else: ?>
+                    <svg viewBox="0 0 24 24" fill="none" stroke="#AA8A66" stroke-width=".8" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true"><path d="<?= $m['icone'] ?>"/></svg>
+                  <?php endif; ?>
                   <span><small>À la une</small><?= e($m['une']) ?></span>
                 </a>
               </div>

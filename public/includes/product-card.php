@@ -1,7 +1,8 @@
 <article class="card-produit">
   <a href="/produit.php?slug=<?= e($p['slug']) ?>" class="card-produit__image">
-    <?php if ($p['image']): ?>
-      <img src="<?= e($p['image']) ?>" alt="<?= e($p['nom']) ?>">
+        <?php $img = image_principale((int) $p['id']); ?>
+    <?php if ($img): ?>
+      <img src="<?= e($img['emplacement']) ?>" alt="<?= e($img['texte_alt']) ?>" loading="lazy">
     <?php endif; ?>
     <?php if ($p['est_nouveau']): ?><span class="badge">Nouveau</span><?php endif; ?>
   </a>

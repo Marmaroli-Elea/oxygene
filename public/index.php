@@ -117,8 +117,8 @@ require __DIR__ . '/includes/hero.php';
 
 <section class="wrap section expertise">
   <div class="expertise__visuel">
-    <div class="expertise__img expertise__img--1"><!-- <img src="/assets/img/bivouac.webp" alt=""> --></div>
-    <div class="expertise__img expertise__img--2"><!-- <img src="/assets/img/atelier.webp" alt=""> --></div>
+    <div class="expertise__img expertise__img--1"><img src="/assets/img/bivouac.webp" alt=""></div>
+    <div class="expertise__img expertise__img--2"><img src="/assets/img/atelier.webp" alt=""></div>
     <div class="badge-rond" aria-hidden="true">
       <svg viewBox="0 0 150 150"><defs><path id="cercle" d="M75 75 m-56 0 a56 56 0 1 1 112 0 a56 56 0 1 1 -112 0"/></defs><text><textPath href="#cercle">SAVOIR-FAIRE FRANÇAIS · DEPUIS 2016 ·</textPath></text></svg>
       <span>10</span>

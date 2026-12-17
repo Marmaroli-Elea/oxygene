@@ -26,10 +26,10 @@ $frise = [
 ];
 
 $equipe = [
-    ['Claire Fournier', 'Fondatrice'],
-    ['Mathieu Roux', 'Conception produit'],
-    ['Inès Benali', 'Communauté et sorties'],
-    ['Julien Perrin', 'Atelier réparation'],
+    ['Claire Fournier', 'Fondatrice', 'claire'],
+    ['Mathieu Roux', 'Conception produit', 'mathieu'],
+    ['Inès Benali', 'Communauté et sorties', 'ines'],
+    ['Julien Perrin', 'Atelier réparation', 'julien'],
 ];
 
 $faq = [
@@ -57,7 +57,7 @@ require __DIR__ . '/includes/hero.php';
 <!-- Intro -->
 <section class="wrap section apropos-intro">
   <div class="apropos-intro__visuel">
-    <div class="photo"></div>
+    <img class="photo" src="/assets/img/intro.webp" alt="Randonneur face aux montagnes">
     <div class="apropos-badge" aria-hidden="true">
       <svg viewBox="0 0 200 200">
         <defs><path id="cercle-badge" d="M100,100 m-76,0 a76,76 0 1,1 152,0 a76,76 0 1,1 -152,0"/></defs>
@@ -122,9 +122,9 @@ require __DIR__ . '/includes/hero.php';
   <div class="wrap">
     <h2>Celles et ceux qui font Oxygène</h2>
     <div class="equipe">
-      <?php foreach ($equipe as [$nom, $role]): ?>
+      <?php foreach ($equipe as [$nom, $role, $photo]): ?>
         <article class="membre">
-          <div class="photo"></div>
+          <img class="photo" src="/assets/img/<?= $photo ?>.webp" alt="<?= e($nom) ?>">
           <h3><?= e($nom) ?></h3>
           <p><?= e($role) ?></p>
         </article>
@@ -165,9 +165,9 @@ require __DIR__ . '/includes/hero.php';
       </div>
     </div>
     <div class="telephones" aria-hidden="true">
-      <div class="telephone telephone--1"></div>
-      <div class="telephone telephone--2"></div>
-      <div class="telephone telephone--3"></div>
+      <div class="telephone telephone--1"><img src="/assets/img/post-1.webp" alt="post Instagram"></div>
+      <div class="telephone telephone--2"><img src="/assets/img/post-2.webp" alt="post Instagram"></div>
+      <div class="telephone telephone--3"><img src="/assets/img/post-3.webp" alt="post Instagram"></div>
     </div>
   </div>
 </section>
