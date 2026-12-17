@@ -267,4 +267,4 @@ Oxygène est une **marque fictive**. Les coordonnées, les personnes et les tém
 
 ---
 
-**Autrice :** Elea Marmaroli **[à vérifier]** — MyDigitalSchool, 2026
+**Autrice :** Eléa Marmaroli — MyDigitalSchool, 2026
