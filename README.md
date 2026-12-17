@@ -250,7 +250,7 @@ J'ai défini les choix (arborescence, base de données, parcours utilisateur, di
 ## Sources et crédits
 - **Police :** [Montserrat](https://fonts.google.com/specimen/Montserrat), licence SIL Open Font License
 - **Visuels produits :** générés par IA (Gemini) à partir de mockups réalisés pour le projet
-- **Photos d'illustration :** [Unsplash](https://unsplash.com) / [Pexels](https://www.pexels.com) **[à vérifier, liste tes photos]**
+- **Photos d'illustration :** Pixabay https://pixabay.com/**
 - **Icônes, paysage 3D, logo :** créations originales pour le projet
 
 Oxygène est une **marque fictive**. Les coordonnées, les personnes et les témoignages présentés sur le site sont inventés.
