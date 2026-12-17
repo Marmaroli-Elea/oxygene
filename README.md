@@ -236,7 +236,7 @@ Le stock et le prix sont portés par la **variante**, pas par le produit : une v
 ---
 
 ## Utilisation de l'IA
-Conformément aux consignes, voici comment l'IA a été utilisée sur ce projet : **[à ajuster selon ce que tu veux déclarer]**
+Conformément aux consignes, voici comment l'IA a été utilisée sur ce projet :
 
 - **Claude (Anthropic) :**
   - aide à la conception de la maquette ;
